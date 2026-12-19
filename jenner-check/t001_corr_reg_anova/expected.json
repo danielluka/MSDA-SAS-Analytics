@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-19T13:31:17.882669Z",
+  "_captured_run_id": "r_5fcb759d9e094e7cb098a1bd71fd4b01",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.ORDERS_NORTHWIND_MOD8 has 64 observations and 13 variables.",
+    "NOTE: PROCEDURE CORR used (Total process time):",
+    "NOTE: PROCEDURE REG used (Total process time):",
+    "NOTE: PROCEDURE ANOVA used (Total process time):"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

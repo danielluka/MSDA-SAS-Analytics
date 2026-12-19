@@ -1,0 +1,15 @@
+{
+  "_captured_at": "2026-12-19T13:31:24.410198Z",
+  "_captured_run_id": "r_a5530403624c43e4bc7ff912c2394e44",
+  "status": "ok",
+  "log_contains": [
+    "NOTE: The data set WORK.ORDERS_NORTHWIND_MOD8 has 64 observations and 13 variables.",
+    "NOTE: PROCEDURE SQL used (Total process time):",
+    "NOTE: PROCEDURE SGPLOT used (Total process time):",
+    "NOTE: PROCEDURE SGSCATTER used (Total process time):"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ]
+}

@@ -1,0 +1,164 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          * define output destination *;
+5          libname out '.';
+NOTE: Libref OUT was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_5fcb759d9e094e7cb098a1bd71fd4b01
+6          * Import and convert CSV data *;
+7          data orders_northwind_mod8;
+8          	infile datalines
+9          	dlm=',' ;
+10         	input order_id customer_id $ customer_id_num employee_id territory_id product_id category_id unit_price quantity discount gross_sale discount_amt net_sale;
+11         datalines;
+76         ;
+77         run;
+
+NOTE: The data set WORK.ORDERS_NORTHWIND_MOD8 has 64 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+78         /* DESCRIPTIVE STATISTICS */
+79         /* summary statistics and correlation matrix for continuous variables */
+80         proc corr data = work.orders_northwind_mod8;
+81         /* exclude customer_id variable as it's unique and text */
+82         var unit_price quantity discount gross_sale discount_amt net_sale;
+83         run;
+NOTE: PROCEDURE CORR used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+84         /* PREDICTIVE STATISTICS */
+85         /* regression for continuous */
+86         proc reg data=work.orders_northwind_mod8 ;
+87         	title "Linear Regression net sales vs discount amount";
+88         	model net_sale = discount_amt;
+89         	run;
+90         proc reg data=work.orders_northwind_mod8 ;
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+91         	title "Linear Regression net sales vs unit price";
+92         	model net_sale = unit_price;
+93         	run;
+94         proc reg data=work.orders_northwind_mod8;
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+95         	title "Linear Regression net sales vs discount amount and unit price";
+96         	model net_sale = unit_price discount_amt;
+97         	run;
+98         proc reg data=work.orders_northwind_mod8 ;
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+99         	title "Linear Regression quantity vs discount amount";
+100        	model quantity = discount_amt;
+101        	run;
+102        proc reg data=work.orders_northwind_mod8 ;
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+103        	title "Linear Regression quantity vs unit price";
+104        	model quantity = unit_price;
+105        	run;
+106        proc reg data=work.orders_northwind_mod8;
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+107        	title "Linear Regression quantity vs discount amount and unit price";
+108        	model quantity = unit_price discount_amt;
+109        	run;
+110        /* ANOVA for categorical */
+111        proc anova data=work.orders_northwind_mod8 ;
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+112        	title "ANOVA net sales vs territory";
+113        	class territory_id;
+114        	model net_sale = territory_id;
+115        	run;
+116        proc anova data=work.orders_northwind_mod8 ;
+NOTE: PROCEDURE ANOVA used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+117        	title "ANOVA quantity vs territory";
+118        	class territory_id;
+119        	model quantity = territory_id;
+120        	run;
+121        proc anova data=work.orders_northwind_mod8 ;
+NOTE: PROCEDURE ANOVA used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+122        	title "ANOVA net sales vs employee";
+123        	class employee_id;
+124        	model net_sale = employee_id;
+125        	run;
+126        proc anova data=work.orders_northwind_mod8 ;
+NOTE: PROCEDURE ANOVA used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+127        	title "ANOVA quantity vs employee";
+128        	class employee_id;
+129        	model quantity = employee_id;
+130        	run;
+131        proc anova data=work.orders_northwind_mod8 ;
+NOTE: PROCEDURE ANOVA used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+132        	title "ANOVA net sales vs product";
+133        	class product_id;
+134        	model net_sale = product_id;
+135        	run;
+136        proc anova data=work.orders_northwind_mod8 ;
+NOTE: PROCEDURE ANOVA used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+137        	title "ANOVA quantity vs product";
+138        	class product_id;
+139        	model quantity = product_id;
+140        	run;
+141        * Save sas7bdat dataset to destination *;
+142        data out.orders_northwind_mod8;
+NOTE: PROCEDURE ANOVA used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+143        	set work.orders_northwind_mod8;
+144        run;
+
+NOTE: There were 64 observations read from the data set WORK.ORDERS_NORTHWIND_MOD8.
+NOTE: The data set OUT.ORDERS_NORTHWIND_MOD8 has 64 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+

@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_bubble_summaries",
+  "source_file": "Code/MIS543 Portfolio Project Option 2 Part 2.sas",
+  "source_blob_sha": "06e4f2ae35c94b7d95659521d15bca6bec9187dd",
+  "source_commit": "eed9ecf1432a7c9f20f1cdd2c8f5d589a106307a",
+  "notes": "Product, employee and territory PROC SQL summaries with SGPLOT bubble plots and SGSCATTER plots; CSV rows (every 4th row, 64 of 254) inlined as datalines, libname out pointed at the working directory."
+}

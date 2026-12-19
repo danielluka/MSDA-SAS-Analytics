@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_corr_reg_anova",
+  "source_file": "Code/MIS543 Portfolio Project Option 2 Part 1.sas",
+  "source_blob_sha": "abc695f80bf48d46d67f6f71b66e76db8e4d3d36",
+  "source_commit": "eed9ecf1432a7c9f20f1cdd2c8f5d589a106307a",
+  "notes": "PROC CORR, six PROC REG models and six one-way PROC ANOVA models on the Northwind order lines; CSV rows (every 4th row, 64 of 254) inlined as datalines, libname out pointed at the working directory, PROC UNIVARIATE and PROC RSQUARE blocks left out of this bundle."
+}
