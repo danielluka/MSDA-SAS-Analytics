@@ -1,0 +1,180 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          * define output destination *;
+5          libname out '.';
+NOTE: Libref OUT was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_a5530403624c43e4bc7ff912c2394e44
+6          * import and convert CSV data *;
+7          data orders_northwind_mod8;
+8          	infile datalines
+9          	dlm=',' ;
+10         	input order_id customer_id $ customer_id_num employee_id territory_id product_id category_id unit_price quantity discount gross_sale discount_amt net_sale;
+11         datalines;
+76         ;
+77         run;
+
+NOTE: The data set WORK.ORDERS_NORTHWIND_MOD8 has 64 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+78         /* summary data files for bubbles */
+79         /* product summary data*/
+80         proc sql;
+81           create table product as
+82           select product_id
+83           , sum(net_sale) as net_sale_sum
+84           , sum(quantity) as quantity_sum
+85           , mean(discount_amt) as mean_discount_amt
+86           from work.orders_northwind_mod8
+87           group by product_id;
+NOTE: Table WORK.PRODUCT created, with 36 rows and 4 columns.
+88         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+89         /* employee summary data*/
+90         proc sql;
+91           create table employee as
+92           select employee_id
+93           , sum(net_sale) as net_sale_sum
+94           , sum(quantity) as quantity_sum
+95           , mean(discount_amt) as mean_discount_amt
+96           from work.orders_northwind_mod8
+97           group by employee_id;
+NOTE: Table WORK.EMPLOYEE created, with 8 rows and 4 columns.
+98         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+99         /* territory summary data*/
+100        proc sql;
+101          create table territory as
+102          select territory_id
+103          , sum(net_sale) as net_sale_sum
+104          , sum(quantity) as quantity_sum
+105          , mean(discount_amt) as mean_discount_amt
+106          from work.orders_northwind_mod8
+107          group by territory_id;
+NOTE: Table WORK.TERRITORY created, with 29 rows and 4 columns.
+108        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+109        /* comparison business question */
+110        proc sgplot data=work.product noautolegend;
+111        title "Bubble plot total net sale vs quantity by product";
+112        bubble x=net_sale_sum y=quantity_sum size= mean_discount_amt/ group=product_id datalabel=product_id
+113         transparency=0.4 datalabelattrs=(size=9 weight=bold) dataskin=crisp;
+114        inset "Bubble size represents average discount amount";
+115        run;
+WARNING: BUBBLEPLOT GROUP= has 36 levels but the palette has 8: colours repeat from the start and stop identifying the group. Carry identity with position or a facet, collapse the smaller levels, or widen the palette with STYLEATTRS DATACOLORS=.
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.19 seconds
+      cpu time            0.17 seconds
+      
+
+116        proc sgscatter  data = work.product ;
+117           plot net_sale_sum*quantity_sum
+118           / datalabel = product_id group = product_id grid nolegend;
+119           title 'Net sales vs. quantity by product_id';
+120        run;
+NOTE: PROCEDURE SGSCATTER used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.08 seconds
+      
+
+121        /* geography business question */
+122        proc sgplot data=work.territory noautolegend;
+123        title "Bubble plot total net sale vs quantity by territory";
+124        bubble x=net_sale_sum y=quantity_sum size=mean_discount_amt/ group=territory_id datalabel=territory_id
+125         transparency=0.4 datalabelattrs=(size=9 weight=bold) dataskin=crisp;
+126        inset "Bubble size represents average discount amount";
+127        run;
+WARNING: BUBBLEPLOT GROUP= has 29 levels but the palette has 8: colours repeat from the start and stop identifying the group. Carry identity with position or a facet, collapse the smaller levels, or widen the palette with STYLEATTRS DATACOLORS=.
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.19 seconds
+      cpu time            0.19 seconds
+      
+
+128        proc sgscatter  data = work.territory ;
+129           plot net_sale_sum*quantity_sum
+130           / datalabel = territory_id group = territory_id grid nolegend;
+131           title 'Net sales vs. quantity by territory';
+132        run;
+NOTE: PROCEDURE SGSCATTER used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.09 seconds
+      
+
+133        /* relational business question */
+134        proc sgplot data=work.employee noautolegend;
+135        title "Bubble plot total net sale vs quantity by employee";
+136        bubble x=net_sale_sum y=quantity_sum size=mean_discount_amt/ group=employee_id datalabel=employee_id
+137         transparency=0.4 datalabelattrs=(size=9 weight=bold) dataskin=crisp;
+138        inset "Bubble size represents average discount amount";
+139        run;
+NOTE: Listing image output written to ./ods_output/sgplot2.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.09 seconds
+      
+
+140        proc sgscatter  data = work.employee ;
+141           plot net_sale_sum*quantity_sum
+142           / datalabel = employee_id group = employee_id grid nolegend;
+143           title 'Net sales vs. quantity by employee_id';
+144        run;
+NOTE: PROCEDURE SGSCATTER used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.07 seconds
+      
+
+145        * Save sas7bdat dataset to destination *;
+146        data out.orders_northwind_product;
+147        	set work.product;
+148        run;
+
+NOTE: There were 36 observations read from the data set WORK.PRODUCT.
+NOTE: The data set OUT.ORDERS_NORTHWIND_PRODUCT has 36 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+149        * Save sas7bdat dataset to destination *;
+150        data out.orders_northwind_territory;
+151        	set work.territory;
+152        run;
+
+NOTE: There were 29 observations read from the data set WORK.TERRITORY.
+NOTE: The data set OUT.ORDERS_NORTHWIND_TERRITORY has 29 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+153        * Save sas7bdat dataset to destination *;
+154        data out.orders_northwind_employee;
+155        	set work.employee;
+156        run;
+
+NOTE: There were 8 observations read from the data set WORK.EMPLOYEE.
+NOTE: The data set OUT.ORDERS_NORTHWIND_EMPLOYEE has 8 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
